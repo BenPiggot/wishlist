@@ -4,7 +4,11 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && tsx scripts/build.ts",
+    "deploy:aws": "npm run build && terraform -chdir=infra/aws apply",
+    "deploy:gcp": "npm run build && terraform -chdir=infra/gcp apply"
   },
   "keywords": [],
   "author": "",
@@ -19,6 +23,7 @@
   },
   "devDependencies": {
     "@types/node": "^24.19.5",
+    "esbuild": "^0.28.2",
     "typescript": "^7.1.2"
   }
 }
