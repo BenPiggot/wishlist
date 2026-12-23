@@ -11,7 +11,7 @@ const publisher = new SnsEventPublisher(process.env.SNS_TOPIC_ARN!);
 export const handler = async (event: any) => {
     try {
         const _id = event.pathParameters?.id;
-        
+
         if (!_id) {
             return {
                 statusCode: 400,
@@ -42,8 +42,15 @@ export const handler = async (event: any) => {
                 };
         }
     } catch (error) {
+        if (error instanceof z.ZodError) {
+            return {
+                statusCode: 400,
+                body: JSON.stringify({ error })
+            };
+        }
+        console.error("Error handling markItemAsFound:", error);
         return {
-            statusCode: 400,
+            statusCode: 500,
             body: JSON.stringify({ error: (error as Error).message })
         };
     }

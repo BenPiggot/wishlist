@@ -1,5 +1,6 @@
 import { DynamoItemRepository } from "../adapters/dynamoItemRepository";
 import { listItems } from "../../core/items";
+import { z } from "zod";
 
 const repo = new DynamoItemRepository(process.env.TABLE_NAME!);
 
@@ -11,9 +12,16 @@ export const handler = async (event: any) => {
             body: JSON.stringify(items)
         };
     } catch (error) {
-        return {
-            statusCode: 400,
-            body: JSON.stringify({ error: (error as Error).message })
-        };
-    }
+            if (error instanceof z.ZodError) {
+                return {
+                    statusCode: 400,
+                    body: JSON.stringify({ error })
+                };
+            }
+            console.error("Error handling markItemAsFound:", error);
+            return {
+                statusCode: 500,
+                body: JSON.stringify({ error: (error as Error).message })
+            };
+        }
 };
