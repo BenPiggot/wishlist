@@ -11,18 +11,36 @@ const publisher = new SnsEventPublisher(process.env.SNS_TOPIC_ARN!);
 export const handler = async (event: any) => {
     try {
         const _id = event.pathParameters?.id;
+        
+        if (!_id) {
+            return {
+                statusCode: 400,
+                body: JSON.stringify({ error: "Missing required path parameter: id" })
+            };
+        }
+
         const payload = JSON.parse(event.body);
         const parsedPayload = z.object({ foundPrice: z.number().positive() }).parse(payload);
         const { foundPrice } = parsedPayload;
 
-        if (!foundPrice) {
-            throw new Error("Missing required field: foundPrice");
+        const result = await markItemAsFound(_id, foundPrice, repo, publisher);
+        switch (result.kind) {
+            case "not_found":
+                return {
+                    statusCode: 404,
+                    body: JSON.stringify({ message: "Item not found" })
+                };
+            case "over_budget":
+                return {
+                    statusCode: 422 ,
+                    body: JSON.stringify({ message: `Item is over budget. Max price: ${result.maxPrice}` })
+                };
+            case "found":
+                return {
+                    statusCode: 200,
+                    body: JSON.stringify({ message: "Item marked as found", item: result.item })
+                };
         }
-        await markItemAsFound(_id, foundPrice, repo, publisher);
-        return {
-            statusCode: 200,
-            body: JSON.stringify({ message: "Item marked as found" })
-        };
     } catch (error) {
         return {
             statusCode: 400,

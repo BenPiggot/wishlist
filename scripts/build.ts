@@ -5,7 +5,7 @@ const awsTargets = [
     { name: "createItem",      entry: "src/aws/handlers/createItem.ts" },
     { name: "listItems",       entry: "src/aws/handlers/listItems.ts" },
     { name: "markFound",       entry: "src/aws/handlers/markItemAsFound.ts" },
-    { name: "handleItemFound", entry: "src/aws/handlers/onItemFound.ts" },
+    { name: "onItemFound",     entry: "src/aws/handlers/onItemFound.ts" },
 ];
 
 async function main() {
