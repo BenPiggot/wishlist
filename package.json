@@ -7,8 +7,8 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && tsx scripts/build.ts",
-    "deploy:aws": "npm run build && terraform -chdir=infra/aws apply",
-    "deploy:gcp": "npm run build && terraform -chdir=infra/gcp apply"
+    "deploy:aws": "npm run build && terraform -chdir=infrastructure/aws apply",
+    "deploy:gcp": "npm run build && terraform -chdir=infrastructure/gcp apply"
   },
   "keywords": [],
   "author": "",
@@ -18,10 +18,13 @@
     "node": ">=24 <25"
   },
   "dependencies": {
-    "crypto": "^1.0.1",
+    "@aws-sdk/client-dynamodb": "^3.1196.0",
+    "@aws-sdk/client-sns": "^3.1196.0",
+    "@aws-sdk/lib-dynamodb": "^3.1196.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/aws-lambda": "^8.10.166",
     "@types/node": "^24.19.5",
     "esbuild": "^0.28.2",
     "typescript": "^7.1.2"

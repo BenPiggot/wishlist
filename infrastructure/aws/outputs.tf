@@ -23,9 +23,9 @@ output "mark_found_lambda_name" {
   value       = aws_lambda_function.markFound.function_name
 }
 
-output "handle_item_found_lambda_name" {
-  description = "Name of the handleItemFound Lambda function"
-  value       = aws_lambda_function.handleItemFound.function_name
+output "on_item_found_lambda_name" {
+  description = "Name of the onItemFound Lambda function"
+  value       = aws_lambda_function.onItemFound.function_name
 }
 
 output "sns_topic_arn" {

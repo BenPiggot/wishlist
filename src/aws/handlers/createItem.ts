@@ -1,0 +1,26 @@
+import { DynamoItemRepository } from "../adapters/dynamoItemRepository";
+import { createItem } from "../../core/items";
+import { Item } from "../../core/schema";
+
+// aws/handlers/createItem.ts
+const repo = new DynamoItemRepository(process.env.TABLE_NAME!);  // contains DynamoDB SDK calls
+
+export const handler = async (event: any) => {
+    try {
+        const payload = JSON.parse(event.body);
+        const parsedPayload = Item.pick({ price: true, name: true }).parse(payload);
+        const { name, price } = parsedPayload;
+
+        const result = await createItem(name, price, repo);
+
+        return {
+            statusCode: 200,
+            body: JSON.stringify(result)
+        };
+    } catch (error) {
+        return {
+            statusCode: 400,
+            body: JSON.stringify({ error: (error as Error).message })
+        };  
+    }
+};

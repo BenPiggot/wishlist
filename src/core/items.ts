@@ -1,35 +1,43 @@
 import type {  EventPublisher, ItemRepository } from './ports';
-import { Item, ItemFoundEvent } from './schema';
-import crypto from 'crypto';
+import { Item, ItemFoundEvent, ItemStatus } from './schema';
+import { randomUUID } from 'node:crypto';
 
+type MarkFoundResult =
+  | { kind: "not_found" }
+  | { kind: "over_budget"; maxPrice: number }
+  | { kind: "found"; item: Item };
 
 export async function createItem(name: string, price: number, repo: ItemRepository): Promise<Item> {
-    const id = Date.now().toString();
-    const item = { id, name, price };
+    const id = randomUUID();
+    const item = { id, name, price, status: ItemStatus.Wanted };
     await repo.save(item);
     return item;
 
 }
 
-export async function markItemAsFound(id: string, price: number, repo: ItemRepository, 
+export async function markItemAsFound(id: string, foundPrice: number, repo: ItemRepository,
     publisher: EventPublisher
-): Promise<void> {
+): Promise<MarkFoundResult> {
     const item = await repo.getById(id);
     if (!item) {
-        throw new Error(`Item with id ${id} not found`);
+        return { kind: "not_found" };
     }
-    const eventId = crypto.randomUUID();
-    const updatedItem = { ...item, found: true };
+    if (foundPrice > item.price) {
+        return { kind: "over_budget", maxPrice: item.price };
+    }
+    const eventId = randomUUID();
+    const updatedItem = { ...item, foundPrice: foundPrice, status: ItemStatus.Found };
+    await repo.save(updatedItem);
     const event: ItemFoundEvent = {
         type: "item_found",
         eventId,
         itemId: id,
         title: updatedItem.name,
-        price: updatedItem.price,
+        foundPrice: foundPrice,
         foundAt: new Date().toISOString(),
     };
     await publisher.publishItemFound(event);
-    await repo.save(updatedItem);
+    return { kind: "found", item: updatedItem };
 }
 
 export async function listItems(repo: ItemRepository): Promise<Item[]> {
@@ -37,10 +45,6 @@ export async function listItems(repo: ItemRepository): Promise<Item[]> {
 }
 
 
-export async function handleItemFound(event: ItemFoundEvent, publisher: EventPublisher): Promise<void> {
-    const parsedEvent = ItemFoundEvent.safeParse(event);
-    if (!parsedEvent.success) {
-        throw new Error(`Invalid item found event: ${JSON.stringify(parsedEvent.error)}`);
-    }
-    await publisher.publishItemFound(parsedEvent.data);
+export async function onItemFound(event: ItemFoundEvent): Promise<void> {
+    console.log(`Item found: ${event.title} for price ${event.foundPrice}`);
 }

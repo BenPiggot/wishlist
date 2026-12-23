@@ -1,10 +1,16 @@
 import { z } from "zod";
 
+export enum ItemStatus {
+  Wanted = "wanted",
+  Found = "found"
+}
+
 export const Item = z.object({
   id: z.string(),
-  name: z.string(),
-  price: z.number(),
-  found: z.boolean().optional(),
+  name: z.string().min(1),
+  price: z.number().positive(),
+  status: z.enum(ItemStatus),
+  foundPrice: z.number().optional()
 });
 export type Item = z.infer<typeof Item>;
 
@@ -13,7 +19,7 @@ export const ItemFoundEvent = z.object({
   eventId: z.string(),
   itemId: z.string(),
   title: z.string(),
-  price: z.number(),
+  foundPrice: z.number(),
   foundAt: z.string(), // ISO timestamp
 });
 export type ItemFoundEvent = z.infer<typeof ItemFoundEvent>;
