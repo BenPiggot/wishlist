@@ -1,16 +1,19 @@
 import { EventPublisher } from "../../core/ports";
-import { PubSub } from "@google-cloud/pubsub";
+import { PubSub, Topic } from "@google-cloud/pubsub";
+import { ItemFoundEvent } from "../../core/schema";
 
 export class PubSubEventPublisher implements EventPublisher {
     private pubSubClient: PubSub;
+    private topic: Topic;
 
-    constructor(pubSubClient: PubSub) {
-        this.pubSubClient = pubSubClient;
+    constructor(topicName: string) {
+        this.pubSubClient = new PubSub();
+        this.topic = this.pubSubClient.topic(topicName);
     }
 
-    publishItemFound = async (event: any): Promise<void> => {
-        const topicName = "your-topic-name"; // Replace with your Pub/Sub topic name
-        const dataBuffer = Buffer.from(JSON.stringify(event));
-        await this.pubSubClient.topic(topicName).publish(dataBuffer);
+    publishItemFound = async (event: ItemFoundEvent): Promise<void> => {
+        await this.topic.publishMessage({
+            json: event
+        });
     }
 }

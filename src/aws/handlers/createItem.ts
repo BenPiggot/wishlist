@@ -25,7 +25,7 @@ export const handler = async (event: any) => {
                 body: JSON.stringify({ error })
             };
         }
-        console.error("Error handling markItemAsFound:", error);
+        console.error("Error handling createItem:", error);
         return {
             statusCode: 500,
             body: JSON.stringify({ error: (error as Error).message })

@@ -1,7 +1,6 @@
 import { DynamoItemRepository } from "../adapters/dynamoItemRepository";
 import { SnsEventPublisher } from "../adapters/snsEventPublisher";
 import { markItemAsFound } from "../../core/items";
-import { ItemFoundEvent } from "../../core/schema";
 import { z } from "zod";
 
 

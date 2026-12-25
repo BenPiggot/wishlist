@@ -1,3 +1,10 @@
+data "google_project" "current" {}
+
+resource "google_project_iam_member" "cloud_build" {
+  project = var.gcp_project
+  role    = "roles/cloudbuild.builds.builder"
+  member  = "serviceAccount:${data.google_project.current.number}-compute@developer.gserviceaccount.com"
+}
 # Service account for the wishlist API
 resource "google_service_account" "wishlist_api" {
   account_id   = "wishlist-api"

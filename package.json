@@ -22,11 +22,11 @@
     "@aws-sdk/client-sns": "^3.1196.0",
     "@aws-sdk/lib-dynamodb": "^3.1196.0",
     "@google-cloud/firestore": "^9.4.1",
+    "@google-cloud/functions-framework": "^5.0.5",
     "@google-cloud/pubsub": "^6.5.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@google-cloud/functions-framework": "^5.0.5",
     "@types/aws-lambda": "^8.10.166",
     "@types/node": "^24.19.5",
     "esbuild": "^0.28.2",
